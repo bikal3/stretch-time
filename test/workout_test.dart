@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stretch_time/postures.dart';
 import 'package:stretch_time/workout.dart';
@@ -235,4 +237,15 @@ void main() {
     );
   });
 
+  test('suggested names all have tips and a posture picture', () {
+    for (final n in libraryNames) {
+      expect(tipsFor(n), isNotNull, reason: n);
+      expect(
+        File('assets/postures/${slug(n)}.png').existsSync(),
+        isTrue,
+        reason: n,
+      );
+    }
+    expect(libraryNames, contains("Child's pose"));
+  });
 }

@@ -21,6 +21,11 @@ String? postureImage(String exercise) {
 List<String>? tipsFor(String exercise) =>
     formTips[exercise.trim().toLowerCase()];
 
+/// Built-in stretch names, 'Child's pose' style, for the editor to suggest.
+final libraryNames = [
+  for (final k in formTips.keys) k[0].toUpperCase() + k.substring(1),
+];
+
 const formTips = {
   'neck stretch': [
     "Let the hand's weight do the work, don't pull",

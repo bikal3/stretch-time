@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stretch_time/app_state.dart';
+import 'package:stretch_time/sheets.dart';
 import 'package:stretch_time/workout.dart';
 
 Future<AppState> fresh() async {
@@ -36,4 +38,16 @@ void main() {
     }
   });
 
+  testWidgets('typing part of a name suggests the built-in stretch', (
+    tester,
+  ) async {
+    final app = await fresh();
+    app.load(presets.last); // unnamed exercises
+    await tester.pumpWidget(MaterialApp(home: ExercisesScreen(app)));
+    await tester.enterText(find.byType(TextField).first, 'hams');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hamstring stretch'));
+    await tester.pumpAndSettle();
+    expect(app.current.exercises.first, 'Hamstring stretch');
+  });
 }

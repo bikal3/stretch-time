@@ -17,6 +17,7 @@ Interval timer for stretching and workouts — one Flutter codebase for Android,
 
 - Work / Rest / Exercises / Rounds / Round Reset timer
 - Name each stretch; the timer shows and announces the current and next one
+- Type part of a name to pick a built-in stretch (with its picture and tips)
 - A posture picture and form tips (ⓘ) for every built-in stretch
 - Both-sides stretches: left, a "Switch sides" cue, then right
 - Streak, a week of day dots, and minutes in the last 7 days

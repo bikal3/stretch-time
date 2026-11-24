@@ -521,7 +521,7 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    'Name each stretch so the timer can show and say it. Tap ⇄ for both sides. Hold and drag to reorder.',
+                    'Name each stretch so the timer can show and say it. Pick a suggestion for its picture and tips. Tap ⇄ for both sides. Hold and drag to reorder.',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -551,15 +551,7 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
               itemBuilder: (context, i) => ListTile(
                 key: ObjectKey(ctrls[i]),
                 leading: CircleAvatar(child: Text('${i + 1}')),
-                title: TextField(
-                  controller: ctrls[i],
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    hintText: 'Exercise ${i + 1}',
-                    border: InputBorder.none,
-                  ),
-                  onChanged: (_) => save(),
-                ),
+                title: _NameField(ctrls[i], 'Exercise ${i + 1}', save),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -588,6 +580,80 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
         ],
       ),
     ),
+  );
+}
+
+/// Exercise name box that suggests the built-in stretches as you type.
+class _NameField extends StatefulWidget {
+  final TextEditingController controller;
+  final String hint;
+  final VoidCallback onChanged;
+  const _NameField(this.controller, this.hint, this.onChanged);
+
+  @override
+  State<_NameField> createState() => _NameFieldState();
+}
+
+class _NameFieldState extends State<_NameField> {
+  final focus = FocusNode();
+
+  @override
+  void dispose() {
+    focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RawAutocomplete<String>(
+    textEditingController: widget.controller,
+    focusNode: focus,
+    optionsBuilder: (v) {
+      final q = v.text.trim().toLowerCase();
+      if (q.isEmpty) return const [];
+      return libraryNames.where((n) {
+        final l = n.toLowerCase();
+        return l.contains(q) && l != q;
+      });
+    },
+    onSelected: (_) => widget.onChanged(),
+    fieldViewBuilder: (context, controller, focusNode, submit) => TextField(
+      controller: controller,
+      focusNode: focusNode,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(
+        hintText: widget.hint,
+        border: InputBorder.none,
+      ),
+      onChanged: (_) => widget.onChanged(),
+      onSubmitted: (_) => submit(),
+    ),
+    optionsViewBuilder: (context, select, options) {
+      final highlighted = AutocompleteHighlightedOption.of(context);
+      final list = options.toList();
+      return Align(
+        alignment: Alignment.topLeft,
+        child: Material(
+          elevation: 4,
+          borderRadius: BorderRadius.circular(12),
+          clipBehavior: Clip.antiAlias,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 240, maxWidth: 320),
+            child: ListView(
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              children: [
+                for (var i = 0; i < list.length; i++)
+                  ListTile(
+                    selected: i == highlighted,
+                    title: Text(list[i]),
+                    onTap: () => select(list[i]),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
   );
 }
 
