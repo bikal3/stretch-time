@@ -22,6 +22,7 @@ Interval timer for stretching and workouts — one Flutter codebase for Android,
 - Streak, a week of day dots, and minutes in the last 7 days
 - Voice cues, beeps and vibration that mix with your music
 - Share a workout as a link (opens in the web app)
+- Copy a backup of workouts, history and settings, and restore it on any device
 - Daily reminder on Android and iPhone, skipped once you've stretched
 - Built-in presets, saved workouts and recent history
 - Light, dark or system theme

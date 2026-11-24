@@ -149,6 +149,46 @@ class AppState extends ChangeNotifier {
     syncReminder(settings, log); // today is done: skip today's reminder
   }
 
+  /// Everything, as one JSON text to keep somewhere safe.
+  String backup() => jsonEncode({
+    'current': current,
+    'saved': saved,
+    'recent': recent,
+    'settings': settings,
+    'log': log,
+  });
+
+  /// Replaces everything with a [backup]. Throws, changing nothing, if the
+  /// text isn't a valid backup.
+  void restore(String text) {
+    final j = jsonDecode(text) as Map<String, dynamic>;
+    Workout workout(dynamic w) {
+      final parsed = Workout.fromJson(w);
+      if (!parsed.inRange) throw const FormatException('workout out of range');
+      return parsed;
+    }
+
+    final c = workout(j['current']);
+    final s = [for (final w in j['saved']) workout(w)];
+    final r = [for (final w in j['recent']) workout(w)];
+    final st = Settings.fromJson(j['settings']);
+    if (!['system', 'light', 'dark'].contains(st.themeMode) ||
+        st.reminderMins < 0 ||
+        st.reminderMins >= 24 * 60) {
+      throw const FormatException('bad settings');
+    }
+    final l = Map<String, int>.from(j['log']);
+    current = c;
+    saved = s;
+    recent = r;
+    log = l;
+    _write('current', current);
+    _write('saved', saved);
+    _write('recent', recent);
+    _write('log', log);
+    updateSettings(st);
+  }
+
   void updateSettings(Settings s) {
     settings = s;
     _write('settings', settings);

@@ -401,6 +401,56 @@ Future<void> shareWorkout(BuildContext context, Workout w) async {
   );
 }
 
+Future<void> askRestore(BuildContext context, AppState app) async {
+  final ctrl = TextEditingController();
+  final text = await showDialog<String>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: const Text('Restore from backup'),
+      content: SizedBox(
+        width: 400,
+        child: TextField(
+          controller: ctrl,
+          autofocus: true,
+          maxLines: 6,
+          decoration: const InputDecoration(
+            hintText: 'Paste a backup here',
+            helperText: 'Replaces your workouts, history and settings',
+            border: OutlineInputBorder(),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(c),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(c, ctrl.text),
+          child: const Text('Restore'),
+        ),
+      ],
+    ),
+  );
+  ctrl.dispose();
+  if (text == null || text.trim().isEmpty || !context.mounted) return;
+  var ok = true;
+  try {
+    app.restore(text.trim());
+  } catch (_) {
+    ok = false;
+  }
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        ok
+            ? 'Backup restored'
+            : "That isn't a StretchTime backup; nothing changed",
+      ),
+    ),
+  );
+}
+
 class ExercisesScreen extends StatefulWidget {
   final AppState app;
   const ExercisesScreen(this.app, {super.key});
@@ -712,6 +762,28 @@ class SettingsScreen extends StatelessWidget {
                       },
                     ),
                 ]),
+              _group(context, 'Data', [
+                ListTile(
+                  leading: const Icon(Icons.copy_all_outlined),
+                  title: const Text('Copy backup'),
+                  subtitle: const Text(
+                    'Workouts, history and settings, to paste into a note',
+                  ),
+                  onTap: () async {
+                    await Clipboard.setData(ClipboardData(text: app.backup()));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Backup copied')),
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.settings_backup_restore),
+                  title: const Text('Restore from backup'),
+                  subtitle: const Text('Paste a backup you copied earlier'),
+                  onTap: () => askRestore(context, app),
+                ),
+              ]),
             ],
           );
         },
