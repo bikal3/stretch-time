@@ -5,7 +5,8 @@ import 'package:timezone/timezone.dart' as tz;
 import 'app_state.dart';
 import 'workout.dart';
 
-/// Daily "time to stretch" notification, phones only.
+/// Daily "time to stretch" notification, phones only. The Android workout
+/// countdown notification is at the end of this file.
 final remindersSupported =
     !kIsWeb &&
     (defaultTargetPlatform == TargetPlatform.android ||
@@ -94,3 +95,76 @@ Future<void> _sync(Settings s, Map<String, int> log) async {
     debugPrint('reminder: $e');
   }
 }
+
+final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+/// Not 0 (the plugin forbids it for a service) nor a reminder id (0-29).
+const _timerId = 100;
+var _timerShown = false;
+
+/// Android: an ongoing countdown notification while a workout runs. The
+/// first call starts a foreground service with it, which keeps the app, and
+/// so its voice and beep cues, running with the screen off. Later calls
+/// update it. [endMs] null (paused) shows no countdown.
+Future<void> showTimerNotification(String title, String body, int? endMs) =>
+    _queue = _queue.then((_) async {
+      if (!isAndroid) return;
+      try {
+        await _init();
+        final details = AndroidNotificationDetails(
+          'timer',
+          'Workout timer',
+          channelDescription: 'The countdown while a workout runs',
+          importance: Importance.low,
+          priority: Priority.low,
+          ongoing: true,
+          onlyAlertOnce: true,
+          playSound: false,
+          enableVibration: false,
+          showWhen: endMs != null,
+          when: endMs,
+          usesChronometer: endMs != null,
+          chronometerCountDown: true,
+        );
+        if (_timerShown) {
+          await _plugin.show(
+            id: _timerId,
+            title: title,
+            body: body,
+            notificationDetails: NotificationDetails(android: details),
+          );
+          return;
+        }
+        await _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.startForegroundService(
+              id: _timerId,
+              title: title,
+              body: body,
+              notificationDetails: details,
+              startType: AndroidServiceStartType.startNotSticky,
+              foregroundServiceTypes: {
+                AndroidServiceForegroundType.foregroundServiceTypeMediaPlayback,
+              },
+            );
+        _timerShown = true;
+      } catch (e) {
+        debugPrint('timer notification: $e');
+      }
+    });
+
+Future<void> endTimerNotification() => _queue = _queue.then((_) async {
+  if (!_timerShown) return;
+  _timerShown = false;
+  try {
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.stopForegroundService();
+  } catch (e) {
+    debugPrint('timer notification: $e');
+  }
+});

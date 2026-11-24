@@ -9,6 +9,8 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'app_state.dart';
 import 'postures.dart';
+import 'reminder.dart'
+    show endTimerNotification, isAndroid, showTimerNotification;
 import 'sheets.dart' show isWide, showPostureInfo, tabular;
 import 'web_cues.dart' if (dart.library.js_interop) 'web_cues_web.dart';
 import 'workout.dart';
@@ -61,9 +63,21 @@ class Cues {
         IosTextToSpeechAudioCategoryOptions.mixWithOthers,
         IosTextToSpeechAudioCategoryOptions.duckOthers,
       ]);
-      // iOS suspends a backgrounded app, which would silence the cues while
-      // the phone is locked. Looping silence (with the `audio` background mode
-      // in Info.plist) keeps it running for the length of the workout.
+    }
+    if (isIOS || isAndroid) {
+      // A backgrounded app gets suspended, which would silence the cues while
+      // the phone is locked. Looping silence keeps it running for the length
+      // of the workout: iOS via the `audio` background mode in Info.plist;
+      // Android via a partial wake lock (stayAwake), plus the foreground
+      // service showLive starts so the app isn't frozen.
+      if (isAndroid) {
+        _keepAlive.setAudioContext(
+          AudioContextConfig(
+            focus: AudioContextConfigFocus.mixWithOthers,
+            stayAwake: true,
+          ).build(),
+        );
+      }
       _keepAlive.setReleaseMode(ReleaseMode.loop);
       _keepAlive.play(AssetSource('silence.wav'));
     }
@@ -145,6 +159,7 @@ class _RunScreenState extends State<RunScreen> {
       liveActivity.invokeMethod('end');
       healthWorkout.invokeMethod('end', false);
     }
+    if (!engine.done) endTimerNotification();
     super.dispose();
   }
 
@@ -169,22 +184,34 @@ class _RunScreenState extends State<RunScreen> {
   }
 
   /// Sent on phase changes and pause/skip; the system counts down in between.
+  /// iOS: the Live Activity. Android: the countdown notification.
   void showLive() {
-    if (!isIOS) return;
+    if (!isIOS && !isAndroid) return;
     if (engine.done) {
-      liveActivity.invokeMethod('end');
+      if (isIOS) liveActivity.invokeMethod('end');
+      endTimerNotification();
       return;
     }
     final t = now, seg = engine.current;
     final end = DateTime.now().add(Duration(milliseconds: engine.msLeft(t)));
     final name = w.exerciseName(seg.exercise);
+    final title = seg.phase == Phase.work
+        ? name + sideLabels[seg.side]
+        : 'Next: $name';
+    final detail =
+        'Round ${seg.round}/${w.rounds} · Exercise ${seg.exercise + 1}/${w.count}';
+    if (isAndroid) {
+      showTimerNotification(
+        '${phaseLabels[seg.phase]} · $title',
+        engine.paused ? 'Paused · ${fmt(engine.secondsLeft(t))} left' : detail,
+        engine.paused ? null : end.millisecondsSinceEpoch,
+      );
+      return;
+    }
     liveActivity.invokeMethod('update', {
       'phase': phaseLabels[seg.phase],
-      'title': seg.phase == Phase.work
-          ? name + sideLabels[seg.side]
-          : 'Next: $name',
-      'detail':
-          'Round ${seg.round}/${w.rounds} · Exercise ${seg.exercise + 1}/${w.count}',
+      'title': title,
+      'detail': detail,
       'color': liveColors[seg.phase],
       'start': end.subtract(Duration(seconds: seg.secs)).millisecondsSinceEpoch,
       'end': end.millisecondsSinceEpoch,

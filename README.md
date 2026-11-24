@@ -22,6 +22,7 @@ Interval timer for stretching and workouts — one Flutter codebase for Android,
 - Both-sides stretches: left, a "Switch sides" cue, then right
 - Streak, a week of day dots, and minutes in the last 7 days
 - Voice cues, beeps and vibration that mix with your music
+- Keeps running with the screen off: a Live Activity on iPhone, a countdown notification on Android
 - Share a workout as a link (opens in the web app)
 - Copy a backup of workouts, history and settings, and restore it on any device
 - Daily reminder on Android and iPhone, skipped once you've stretched
@@ -74,5 +75,5 @@ App icons come from `assets/icon.png`; to regenerate, add `flutter_launcher_icon
 - `lib/app_state.dart` — settings, saved & recent workouts (persisted with shared_preferences)
 - `lib/main.dart` — home screen (phone and desktop layouts), theme
 - `lib/run_screen.dart` — running timer, voice/sound/vibration cues
-- `lib/reminder.dart` — daily reminder notifications
+- `lib/reminder.dart` — daily reminder, and the Android workout countdown notification
 - `lib/sheets.dart` — value editor, presets sheet, exercises editor, settings
