@@ -1,5 +1,7 @@
 // Pure workout model + timer engine. No Flutter imports, so it's unit-testable.
 
+import 'dart:convert';
+
 class Workout {
   final String name;
   final int work, rest, rounds, reset; // seconds, except rounds
@@ -102,6 +104,37 @@ class Workout {
 
   String get summary =>
       '${fmt(work)} work · ${fmt(rest)} rest · $count ex · ${rounds}x';
+
+  /// Within what the editor allows. Shared links and pasted backups are
+  /// checked with this, so a crafted one can't hang the plan builder.
+  bool get inRange =>
+      work >= 1 &&
+      work <= maxSecs &&
+      rest >= 0 &&
+      rest <= maxSecs &&
+      reset >= 0 &&
+      reset <= maxSecs &&
+      rounds >= 1 &&
+      rounds <= 99 &&
+      count >= 1 &&
+      count <= 99 &&
+      name.length <= 100 &&
+      exercises.every((e) => e.length <= 100);
+}
+
+const maxSecs = 99 * 60 + 59;
+
+/// URL-safe text for a share link (base64url JSON, no padding).
+String shareCode(Workout w) =>
+    base64Url.encode(utf8.encode(jsonEncode(w))).replaceAll('=', '');
+
+/// Throws on anything that isn't a valid, in-range workout.
+Workout fromShareCode(String code) {
+  final w = Workout.fromJson(
+    jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(code)))),
+  );
+  if (!w.inRange) throw const FormatException('workout out of range');
+  return w;
 }
 
 enum Phase { ready, work, rest, reset }

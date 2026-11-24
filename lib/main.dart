@@ -16,6 +16,17 @@ Future<void> main() async {
   initWebCues();
   final app = AppState(await SharedPreferences.getInstance());
   syncReminder(app.settings, app.log);
+  // A shared link (?w=...): open with its workout, then tidy the address bar
+  // so a reload doesn't replace later edits.
+  final shared = kIsWeb ? Uri.base.queryParameters['w'] : null;
+  if (shared != null) {
+    try {
+      app.load(fromShareCode(shared));
+    } catch (_) {
+      // A broken link just opens the app as usual.
+    }
+    webClearQuery();
+  }
   assetPaths = (await AssetManifest.loadFromAssetBundle(rootBundle))
       .listAssets()
       .toSet();
@@ -229,7 +240,7 @@ class HomeScreen extends StatelessWidget {
       title: label,
       value: value,
       min: isTime ? min : 1,
-      max: isTime ? 99 * 60 + 59 : 99,
+      max: isTime ? maxSecs : 99,
       step: isTime ? 5 : 1,
       isTime: isTime,
       quick: quick,
@@ -486,13 +497,20 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-            if (compact)
+            if (compact) ...[
+              IconButton(
+                tooltip: 'Share link',
+                color: darkRed,
+                onPressed: () => shareWorkout(context, w),
+                icon: const Icon(Icons.link_rounded),
+              ),
               IconButton(
                 tooltip: 'Save workout',
                 color: darkRed,
                 onPressed: () => askSaveName(context, app),
                 icon: const Icon(Icons.bookmark_add_outlined),
               ),
+            ],
           ],
         ),
         SizedBox(height: compact ? 8 : 24),
@@ -568,6 +586,23 @@ class HomeScreen extends StatelessWidget {
                 onPressed: () => askSaveName(context, app),
                 icon: const Icon(Icons.bookmark_add_outlined),
                 label: const Text('Save'),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.black,
+                  side: const BorderSide(color: Colors.black54),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 20,
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onPressed: () => shareWorkout(context, w),
+                icon: const Icon(Icons.link_rounded),
+                label: const Text('Share'),
               ),
             ],
           ),

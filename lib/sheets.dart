@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'app_state.dart';
 import 'postures.dart';
@@ -382,6 +383,22 @@ Future<void> askSaveName(BuildContext context, AppState app) async {
   );
   ctrl.dispose();
   if (name != null && name.trim().isNotEmpty) app.saveAs(name.trim());
+}
+
+/// A link to the web app that opens with this workout loaded.
+Uri shareLink(Workout w) =>
+    (kIsWeb ? Uri.base : Uri.parse('https://stretch-time.bikal3.com.np/'))
+        .removeFragment()
+        .replace(queryParameters: {'w': shareCode(w)});
+
+Future<void> shareWorkout(BuildContext context, Workout w) async {
+  await Clipboard.setData(ClipboardData(text: '${shareLink(w)}'));
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Link copied. Whoever opens it gets this workout.'),
+    ),
+  );
 }
 
 class ExercisesScreen extends StatefulWidget {

@@ -56,3 +56,10 @@ void webSay(String text) =>
     web.window.speechSynthesis.speak(web.SpeechSynthesisUtterance(text));
 
 void webHush() => web.window.speechSynthesis.cancel();
+
+/// Drops ?query from the address bar, keeping the page and its history entry.
+void webClearQuery() => web.window.history.replaceState(
+  web.window.history.state,
+  '',
+  web.window.location.pathname + web.window.location.hash,
+);

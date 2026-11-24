@@ -221,4 +221,18 @@ void main() {
       DateTime(2026, 2, 28, 23, 45),
     );
   });
+
+  test('a share code round-trips; broken or out-of-range ones throw', () {
+    final w = presets.first;
+    final back = fromShareCode(shareCode(w));
+    expect(back.sameAs(w), isTrue);
+    expect(back.name, w.name);
+    expect(shareCode(w), isNot(contains('=')));
+    expect(() => fromShareCode('not a workout'), throwsA(anything));
+    expect(
+      () => fromShareCode(shareCode(w.copyWith(rounds: 1000000))),
+      throwsFormatException,
+    );
+  });
+
 }
