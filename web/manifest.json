@@ -4,7 +4,7 @@
     "start_url": ".",
     "display": "standalone",
     "background_color": "#252525",
-    "theme_color": "#F5435A",
+    "theme_color": "#4E8C7E",
     "description": "Interval timer for stretching and workouts.",
     "orientation": "portrait",
     "prefer_related_applications": false,

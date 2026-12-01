@@ -47,16 +47,19 @@ Future<void> main() async {
 
 ThemeData buildTheme(Brightness b) => ThemeData(
   brightness: b,
-  colorSchemeSeed: pink,
+  colorSchemeSeed: accent,
   fontFamilyFallback: const ['Roboto', 'Helvetica Neue', 'Arial'],
 );
 
-const pink = Color(0xFFF5435A);
-const darkRed = Color(0xFF6B1420);
+// Calm sea-glass palette: dark ink text on a soft mint-to-sage gradient.
+const accent = Color(0xFF4E8C7E);
+const ink = Color(0xFF173A35);
+const pine = Color(0xFF2E5B53); // secondary text on the gradient
+const mist = Color(0xFFCDE8DD); // light accent on ink
 const brandGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFFFF6A55), Color(0xFFF5435A), Color(0xFFEC1C5C)],
+  colors: [Color(0xFFC6E4D8), Color(0xFFA3CFC0), Color(0xFF8BBDB3)],
 );
 
 /// Accent colors for one setting, per brightness.
@@ -73,38 +76,38 @@ class Tone {
 const tones = {
   'work': Tone(
     Icons.play_arrow_rounded,
-    Color(0xFF5EE39A),
-    Color(0xFF243A2F),
-    Color(0xFF15803D),
-    Color(0xFFDDF5E7),
+    Color(0xFF8FD3BC),
+    Color(0xFF1F302C),
+    Color(0xFF2F6B5E),
+    Color(0xFFE1EFEA),
   ),
   'rest': Tone(
     Icons.pause_rounded,
-    Color(0xFFFF6B83),
-    Color(0xFF3F2128),
-    Color(0xFFE11D48),
-    Color(0xFFFDE4E9),
+    Color(0xFFAEB9E6),
+    Color(0xFF262B3D),
+    Color(0xFF4C5A88),
+    Color(0xFFE5E8F4),
   ),
   'exercises': Tone(
     Icons.self_improvement_rounded,
-    Color(0xFFE2E2E2),
-    Color(0xFF333333),
-    Color(0xFF3F4652),
-    Color(0xFFECEEF2),
+    Color(0xFFE4E0DA),
+    Color(0xFF302E2B),
+    Color(0xFF4A4641),
+    Color(0xFFEFECE7),
   ),
   'rounds': Tone(
     Icons.replay_rounded,
-    Color(0xFF8D99FF),
-    Color(0xFF262A44),
-    Color(0xFF4F46E5),
-    Color(0xFFE6E7FD),
+    Color(0xFFE3AE98),
+    Color(0xFF3A2A25),
+    Color(0xFF9A5B45),
+    Color(0xFFF5E6DF),
   ),
   'reset': Tone(
     Icons.schedule_rounded,
-    Color(0xFFF5D061),
-    Color(0xFF3B3424),
-    Color(0xFFB45309),
-    Color(0xFFFBF0D5),
+    Color(0xFFE3C98A),
+    Color(0xFF353024),
+    Color(0xFF8A6A2C),
+    Color(0xFFF4ECDA),
   ),
 };
 
@@ -153,11 +156,7 @@ class HomeScreen extends StatelessWidget {
       shape: BoxShape.circle,
       gradient: brandGradient,
     ),
-    child: Icon(
-      Icons.self_improvement_rounded,
-      color: Colors.white,
-      size: size * 0.62,
-    ),
+    child: Icon(Icons.self_improvement_rounded, color: ink, size: size * 0.62),
   );
 
   /// "🔥 5-day streak · 42 min in the last 7 days" over a week of day dots,
@@ -175,7 +174,7 @@ class HomeScreen extends StatelessWidget {
               child: Icon(
                 Icons.local_fire_department_rounded,
                 size: 20,
-                color: Color(0xFFF97316),
+                color: Color(0xFFD9895B),
               ),
             ),
             TextSpan(text: ' $days-day streak · '),
@@ -199,14 +198,14 @@ class HomeScreen extends StatelessWidget {
           shape: BoxShape.circle,
           gradient: done ? brandGradient : null,
           color: done ? null : scheme.surfaceContainerHighest,
-          border: ago == 0 ? Border.all(color: pink, width: 2) : null,
+          border: ago == 0 ? Border.all(color: accent, width: 2) : null,
         ),
         child: Text(
           'MTWTFSS'[d.weekday - 1],
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: done ? Colors.white : muted(context),
+            color: done ? ink : muted(context),
           ),
         ),
       );
@@ -473,7 +472,7 @@ class HomeScreen extends StatelessWidget {
       borderRadius: BorderRadius.circular(28),
       boxShadow: [
         BoxShadow(
-          color: pink.withValues(alpha: 0.35),
+          color: accent.withValues(alpha: 0.3),
           blurRadius: 30,
           offset: const Offset(0, 12),
         ),
@@ -493,20 +492,20 @@ class HomeScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: compact ? 18 : 22,
                   fontWeight: FontWeight.w600,
-                  color: darkRed,
+                  color: pine,
                 ),
               ),
             ),
             if (compact) ...[
               IconButton(
                 tooltip: 'Share link',
-                color: darkRed,
+                color: pine,
                 onPressed: () => shareWorkout(context, w),
                 icon: const Icon(Icons.link_rounded),
               ),
               IconButton(
                 tooltip: 'Save workout',
-                color: darkRed,
+                color: pine,
                 onPressed: () => askSaveName(context, app),
                 icon: const Icon(Icons.bookmark_add_outlined),
               ),
@@ -519,7 +518,7 @@ class HomeScreen extends StatelessWidget {
           children: [
             const Text(
               'TOTAL TIME',
-              style: TextStyle(fontSize: 13, letterSpacing: 3, color: darkRed),
+              style: TextStyle(fontSize: 13, letterSpacing: 3, color: pine),
             ),
             FittedBox(
               child: Text(
@@ -528,7 +527,7 @@ class HomeScreen extends StatelessWidget {
                   fontSize: compact ? 88 : 150,
                   height: 1.05,
                   fontWeight: FontWeight.w800,
-                  color: Colors.black,
+                  color: ink,
                   letterSpacing: -3,
                   fontFeatures: tabular,
                 ),
@@ -536,10 +535,7 @@ class HomeScreen extends StatelessWidget {
             ),
             Text(
               '${plural(w.count, 'exercise')} · ${plural(w.rounds, 'round')} · ${fmt(w.work)} work / ${fmt(w.rest)} rest',
-              style: TextStyle(
-                fontSize: compact ? 14 : 17,
-                color: Colors.black87,
-              ),
+              style: TextStyle(fontSize: compact ? 14 : 17, color: ink),
             ),
           ],
         ),
@@ -551,7 +547,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: Colors.black,
+                  backgroundColor: ink,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 28,
@@ -565,15 +561,15 @@ class HomeScreen extends StatelessWidget {
                 onPressed: () => start(context),
                 icon: const Icon(
                   Icons.play_arrow_rounded,
-                  color: pink,
+                  color: mist,
                   size: 30,
                 ),
                 label: const Text('Start workout'),
               ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.black,
-                  side: const BorderSide(color: Colors.black54),
+                  foregroundColor: ink,
+                  side: const BorderSide(color: Color(0x66173A35)),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 20,
@@ -589,8 +585,8 @@ class HomeScreen extends StatelessWidget {
               ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.black,
-                  side: const BorderSide(color: Colors.black54),
+                  foregroundColor: ink,
+                  side: const BorderSide(color: Color(0x66173A35)),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 20,
@@ -645,7 +641,7 @@ class HomeScreen extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(
-          color: selected ? pink : cs.outlineVariant,
+          color: selected ? accent : cs.outlineVariant,
           width: selected ? 2 : 1,
         ),
       ),
@@ -695,7 +691,7 @@ class HomeScreen extends StatelessWidget {
                   IconButton.filled(
                     tooltip: 'Start now',
                     style: IconButton.styleFrom(
-                      backgroundColor: pink,
+                      backgroundColor: accent,
                       foregroundColor: Colors.white,
                     ),
                     onPressed: () {
@@ -791,7 +787,7 @@ class HomeScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(32),
           boxShadow: [
             BoxShadow(
-              color: pink.withValues(alpha: 0.4),
+              color: accent.withValues(alpha: 0.35),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -811,12 +807,12 @@ class HomeScreen extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: const BoxDecoration(
-                      color: Colors.black,
+                      color: ink,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.play_arrow_rounded,
-                      color: pink,
+                      color: mist,
                       size: 32,
                     ),
                   ),
@@ -824,7 +820,7 @@ class HomeScreen extends StatelessWidget {
                   const Text(
                     'Start workout',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: ink,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -833,7 +829,7 @@ class HomeScreen extends StatelessWidget {
                   Text(
                     fmt(w.totalSecs),
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: ink,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                       fontFeatures: tabular,
