@@ -338,150 +338,161 @@ class _RunScreenState extends State<RunScreen> {
               .where((s) => s.phase == Phase.work)
               .firstOrNull
         : null;
+    final base = phaseColors[seg.phase]!;
 
     return Scaffold(
-      backgroundColor: phaseColors[seg.phase],
-      body: DefaultTextStyle.merge(
-        style: const TextStyle(color: Colors.white),
-        child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1000),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          iconSize: 30,
-                          color: Colors.white,
-                          tooltip: 'End workout',
-                          onPressed: confirmStop,
-                          icon: const Icon(Icons.close),
-                        ),
-                        const Spacer(),
-                        if (tips != null)
+      body: AnimatedContainer(
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOut,
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0, -0.2),
+            radius: 1.1,
+            colors: [Color.lerp(base, Colors.white, 0.14)!, base],
+          ),
+        ),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(color: Colors.white),
+          child: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1000),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
                           IconButton(
-                            iconSize: 28,
+                            iconSize: 30,
                             color: Colors.white,
-                            tooltip: 'Form tips',
-                            onPressed: () =>
-                                showPostureInfo(context, name, tips),
-                            icon: const Icon(Icons.info_outline_rounded),
+                            tooltip: 'End workout',
+                            onPressed: confirmStop,
+                            icon: const Icon(Icons.close),
                           ),
-                        if (seg.phase != Phase.ready)
-                          Text(
-                            'Round ${seg.round}/${w.rounds}',
-                            style: const TextStyle(fontSize: 18),
-                          ),
-                      ],
-                    ),
-                    const Spacer(),
-                    Text(
-                      phaseLabels[seg.phase]!.toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: 20,
-                        letterSpacing: 4,
-                        fontWeight: FontWeight.w600,
+                          const Spacer(),
+                          if (tips != null)
+                            IconButton(
+                              iconSize: 28,
+                              color: Colors.white,
+                              tooltip: 'Form tips',
+                              onPressed: () =>
+                                  showPostureInfo(context, name, tips),
+                              icon: const Icon(Icons.info_outline_rounded),
+                            ),
+                          if (seg.phase != Phase.ready)
+                            Text(
+                              'Round ${seg.round}/${w.rounds}',
+                              style: const TextStyle(fontSize: 18),
+                            ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    if (seg.phase == Phase.work)
+                      const Spacer(),
                       Text(
-                        w.exerciseName(seg.exercise) + sideLabels[seg.side],
-                        textAlign: TextAlign.center,
+                        phaseLabels[seg.phase]!.toUpperCase(),
                         style: const TextStyle(
-                          fontSize: 34,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 20,
+                          letterSpacing: 4,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    if (figure != null && !wide)
+                      const SizedBox(height: 8),
+                      if (seg.phase == Phase.work)
+                        Text(
+                          w.exerciseName(seg.exercise) + sideLabels[seg.side],
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      if (figure != null && !wide)
+                        Flexible(
+                          flex: 3,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: figure,
+                          ),
+                        ),
+                      // Flexible bounds the height so the clock fills big windows without overflowing.
                       Flexible(
-                        flex: 3,
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: figure,
+                        flex: 4,
+                        child: figure != null && wide
+                            ? Row(
+                                children: [
+                                  Expanded(child: clock),
+                                  const SizedBox(width: 32),
+                                  figure,
+                                ],
+                              )
+                            : clock,
+                      ),
+                      if (seg.phase == Phase.work)
+                        Text(
+                          'Exercise ${seg.exercise + 1} of ${w.count}',
+                          style: const TextStyle(fontSize: 18),
+                        ),
+                      if (upNext != null)
+                        Text(
+                          'Up next: ${w.exerciseName(upNext.exercise)}${sideLabels[upNext.side]}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      if (next != null)
+                        Text(next, style: const TextStyle(fontSize: 22)),
+                      const Spacer(),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: 1 - engine.totalLeft(t) / total,
+                          minHeight: 8,
+                          color: Colors.white,
+                          backgroundColor: Colors.black26,
                         ),
                       ),
-                    // Flexible bounds the height so the clock fills big windows without overflowing.
-                    Flexible(
-                      flex: 4,
-                      child: figure != null && wide
-                          ? Row(
-                              children: [
-                                Expanded(child: clock),
-                                const SizedBox(width: 32),
-                                figure,
-                              ],
-                            )
-                          : clock,
-                    ),
-                    if (seg.phase == Phase.work)
+                      const SizedBox(height: 8),
                       Text(
-                        'Exercise ${seg.exercise + 1} of ${w.count}',
-                        style: const TextStyle(fontSize: 18),
-                      ),
-                    if (upNext != null)
-                      Text(
-                        'Up next: ${w.exerciseName(upNext.exercise)}${sideLabels[upNext.side]}',
-                        textAlign: TextAlign.center,
+                        '${fmt(engine.totalLeft(t))} remaining',
                         style: const TextStyle(
-                          fontSize: 16,
                           color: Colors.white70,
+                          fontFeatures: tabular,
                         ),
                       ),
-                    if (next != null)
-                      Text(next, style: const TextStyle(fontSize: 22)),
-                    const Spacer(),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: 1 - engine.totalLeft(t) / total,
-                        minHeight: 8,
-                        color: Colors.white,
-                        backgroundColor: Colors.black26,
+                      const SizedBox(height: 28),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          roundButton(
+                            Icons.skip_previous_rounded,
+                            'Back',
+                            () => act(engine.back),
+                          ),
+                          roundButton(
+                            engine.paused
+                                ? Icons.play_arrow_rounded
+                                : Icons.pause_rounded,
+                            engine.paused ? 'Resume' : 'Pause',
+                            togglePause,
+                            big: true,
+                          ),
+                          roundButton(
+                            Icons.skip_next_rounded,
+                            'Skip',
+                            () => act(engine.skip),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${fmt(engine.totalLeft(t))} remaining',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontFeatures: tabular,
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        roundButton(
-                          Icons.skip_previous_rounded,
-                          'Back',
-                          () => act(engine.back),
+                      const SizedBox(height: 12),
+                      if (wide)
+                        const Text(
+                          'Space  pause / resume   ·   ← →  back / skip   ·   Esc  end',
+                          style: TextStyle(color: Colors.white54),
                         ),
-                        roundButton(
-                          engine.paused
-                              ? Icons.play_arrow_rounded
-                              : Icons.pause_rounded,
-                          engine.paused ? 'Resume' : 'Pause',
-                          togglePause,
-                          big: true,
-                        ),
-                        roundButton(
-                          Icons.skip_next_rounded,
-                          'Skip',
-                          () => act(engine.skip),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    if (wide)
-                      const Text(
-                        'Space  pause / resume   ·   ← →  back / skip   ·   Esc  end',
-                        style: TextStyle(color: Colors.white54),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
