@@ -17,10 +17,10 @@ import 'web_cues.dart' if (dart.library.js_interop) 'web_cues_web.dart';
 import 'workout.dart';
 
 const phaseColors = {
-  Phase.ready: Color(0xFF2A2F38),
-  Phase.work: Color(0xFF1E7A4C),
-  Phase.rest: Color(0xFFB3213F),
-  Phase.reset: Color(0xFF9A7A16),
+  Phase.ready: Color(0xFF34404A),
+  Phase.work: Color(0xFF2F6B5E),
+  Phase.rest: Color(0xFF55618C),
+  Phase.reset: Color(0xFF866F48),
 };
 const phaseLabels = {
   Phase.ready: 'Get Ready',
@@ -33,9 +33,9 @@ const sideLabels = ['', ' · Left', ' · Right']; // by Segment.side
 /// Brighter phase colors for the dark lock-screen card.
 const liveColors = {
   Phase.ready: 0xFFFFFFFF,
-  Phase.work: 0xFF5EE39A,
-  Phase.rest: 0xFFFF6B83,
-  Phase.reset: 0xFFF5D061,
+  Phase.work: 0xFF8FD3BC,
+  Phase.rest: 0xFFAEB9E6,
+  Phase.reset: 0xFFE3C98A,
 };
 
 /// The iOS Live Activity (lock screen + Dynamic Island), see AppDelegate.swift.
@@ -598,7 +598,7 @@ class _RunScreenState extends State<RunScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFFF6A55), Color(0xFFEC1C5C)],
+            colors: [Color(0xFF5A9A8B), Color(0xFF2F6B5E)],
           ),
         ),
         child: SafeArea(
