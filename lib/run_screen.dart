@@ -331,6 +331,13 @@ class _RunScreenState extends State<RunScreen> {
     final figure = image == null ? null : postureCard(image);
     final clock = ringClock(t);
     final wide = isWide(context);
+    // During work, the next exercise (or side) coming up.
+    final upNext = seg.phase == Phase.work
+        ? engine.plan
+              .skip(engine.index + 1)
+              .where((s) => s.phase == Phase.work)
+              .firstOrNull
+        : null;
 
     return Scaffold(
       backgroundColor: phaseColors[seg.phase],
@@ -414,6 +421,15 @@ class _RunScreenState extends State<RunScreen> {
                       Text(
                         'Exercise ${seg.exercise + 1} of ${w.count}',
                         style: const TextStyle(fontSize: 18),
+                      ),
+                    if (upNext != null)
+                      Text(
+                        'Up next: ${w.exerciseName(upNext.exercise)}${sideLabels[upNext.side]}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Colors.white70,
+                        ),
                       ),
                     if (next != null)
                       Text(next, style: const TextStyle(fontSize: 22)),
