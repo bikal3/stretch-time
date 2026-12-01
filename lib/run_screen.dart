@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -328,16 +329,7 @@ class _RunScreenState extends State<RunScreen> {
     final image = postureImage(w.exercises[seg.exercise]);
     final tips = tipsFor(w.exercises[seg.exercise]);
     final figure = image == null ? null : postureCard(image);
-    final clock = FittedBox(
-      child: Text(
-        fmt(engine.secondsLeft(t)),
-        style: const TextStyle(
-          fontSize: 150,
-          fontWeight: FontWeight.w800,
-          fontFeatures: tabular,
-        ),
-      ),
-    );
+    final clock = ringClock(t);
     final wide = isWide(context);
 
     return Scaffold(
@@ -483,6 +475,64 @@ class _RunScreenState extends State<RunScreen> {
     );
   }
 
+  /// The countdown inside a ring that drains over the current segment.
+  Widget ringClock(Duration t) {
+    final seg = engine.current;
+    final paused = engine.paused;
+    // Aim where the ring will be at the next tick, and animate there over a
+    // second, so it sweeps smoothly although we repaint once per second.
+    final target = paused
+        ? engine.msLeft(t) / (seg.secs * 1000)
+        : max(0, engine.secondsLeft(t) - 1) / seg.secs;
+    return AspectRatio(
+      aspectRatio: 1,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(end: target.clamp(0, 1).toDouble()),
+            duration: const Duration(seconds: 1),
+            builder: (_, v, _) =>
+                CustomPaint(painter: RingPainter(v, dim: paused)),
+          ),
+          FractionallySizedBox(
+            widthFactor: 0.68,
+            child: FittedBox(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    fmt(engine.secondsLeft(t)),
+                    style: const TextStyle(
+                      fontSize: 150,
+                      height: 1.1,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -4,
+                      fontFeatures: tabular,
+                    ),
+                  ),
+                  // Always laid out, so pausing doesn't resize the clock.
+                  Opacity(
+                    opacity: paused ? 1 : 0,
+                    child: const Text(
+                      'PAUSED',
+                      style: TextStyle(
+                        fontSize: 26,
+                        letterSpacing: 8,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// The posture image on a white card, so any artwork background fits.
   Widget postureCard(String path) => AspectRatio(
     aspectRatio: 1,
@@ -602,4 +652,48 @@ class _RunScreenState extends State<RunScreen> {
       ),
     ),
   );
+}
+
+/// A track with the remaining [fraction] drawn clockwise from the top,
+/// and a dot on its leading edge.
+class RingPainter extends CustomPainter {
+  final double fraction;
+  final bool dim;
+  const RingPainter(this.fraction, {this.dim = false});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = size.shortestSide * 0.035;
+    final r = size.shortestSide / 2 - stroke;
+    final c = size.center(Offset.zero);
+    final rect = Rect.fromCircle(center: c, radius: r);
+    final color = Colors.white.withValues(alpha: dim ? 0.45 : 1);
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = Colors.black.withValues(alpha: 0.18),
+    );
+    if (fraction <= 0) return;
+    final sweep = 2 * pi * fraction;
+    canvas.drawArc(
+      rect,
+      -pi / 2,
+      sweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round
+        ..color = color,
+    );
+    final end = c + Offset(cos(sweep - pi / 2), sin(sweep - pi / 2)) * r;
+    canvas.drawCircle(end, stroke * 0.95, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(RingPainter old) =>
+      old.fraction != fraction || old.dim != dim;
 }
