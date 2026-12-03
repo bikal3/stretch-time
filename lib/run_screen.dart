@@ -511,51 +511,55 @@ class _RunScreenState extends State<RunScreen> {
     final target = paused
         ? engine.msLeft(t) / (seg.secs * 1000)
         : max(0, engine.secondsLeft(t) - 1) / seg.secs;
-    return AspectRatio(
-      aspectRatio: 1,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          TweenAnimationBuilder<double>(
-            tween: Tween(end: target.clamp(0, 1).toDouble()),
-            duration: const Duration(seconds: 1),
-            builder: (_, v, _) =>
-                CustomPaint(painter: RingPainter(v, dim: paused)),
-          ),
-          FractionallySizedBox(
-            widthFactor: 0.68,
-            child: FittedBox(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    fmt(engine.secondsLeft(t)),
-                    style: const TextStyle(
-                      fontSize: 150,
-                      height: 1.1,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -4,
-                      fontFeatures: tabular,
-                    ),
-                  ),
-                  // Always laid out, so pausing doesn't resize the clock.
-                  Opacity(
-                    opacity: paused ? 1 : 0,
-                    child: const Text(
-                      'PAUSED',
-                      style: TextStyle(
-                        fontSize: 26,
-                        letterSpacing: 8,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white70,
+    // Center loosens a tight parent (the wide layout's Expanded), which
+    // would otherwise stretch the square and push the digits past the ring.
+    return Center(
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: target.clamp(0, 1).toDouble()),
+              duration: const Duration(seconds: 1),
+              builder: (_, v, _) =>
+                  CustomPaint(painter: RingPainter(v, dim: paused)),
+            ),
+            FractionallySizedBox(
+              widthFactor: 0.68,
+              child: FittedBox(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      fmt(engine.secondsLeft(t)),
+                      style: const TextStyle(
+                        fontSize: 150,
+                        height: 1.1,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -4,
+                        fontFeatures: tabular,
                       ),
                     ),
-                  ),
-                ],
+                    // Always laid out, so pausing doesn't resize the clock.
+                    Opacity(
+                      opacity: paused ? 1 : 0,
+                      child: const Text(
+                        'PAUSED',
+                        style: TextStyle(
+                          fontSize: 26,
+                          letterSpacing: 8,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
